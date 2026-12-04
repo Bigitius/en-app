@@ -1549,6 +1549,10 @@ var Motor = (function () {
       var gain = L.v[cur] - L.f[cur];
       $("kpi-date").textContent = fmtDay(L.d);
       $("k-ertek").textContent = fmtMoney(L.v[cur], cur);
+      // előző kereskedési napi változás (befizetés/kivét nélkül)
+      try { var P = r.days.length > 1 ? r.days[r.days.length - 2] : null;
+        if (P) { var dv = (L.v.HUF - P.v.HUF) - ((L.f.HUF || 0) - (P.f.HUF || 0)); window.pfNapiValt = { ft: dv, pct: P.v.HUF ? dv / P.v.HUF * 100 : 0, d: L.d, elozo: P.d }; }
+        else window.pfNapiValt = null; } catch (e) { window.pfNapiValt = null; }
       $("k-ertek-s").textContent = cur === "HUF" ? "≈ " + fmtMoney(L.v.EUR, "EUR") : "≈ " + fmtMoney(L.v.HUF, "HUF");
       $("k-netto").textContent = fmtMoney(L.f[cur], cur);
       $("k-netto-s").textContent = "befizetés " + fmtMoney(r.brutto.be[cur], cur) + " − kivét " + fmtMoney(r.brutto.ki[cur], cur) + (Math.abs(L.a.HUF) > 0.5 ? " · a TBSZ-átvezetés nem számít bele" : "");
@@ -2471,8 +2475,13 @@ $("#ph-nw-day").addEventListener("change",e=>{phDay=e.target.value;drawNews()});
 /* ---------- portfólió-összefoglalók ---------- */
 let napi=null,heti=null,jav=null,kpi={ertek:"",ertekS:"",alapv:"",alapvS:"",datum:""};
 const fmtFt=n=>Number(n||0).toLocaleString("hu-HU")+" Ft";
+const napiValt=()=>{const n=kpi.napi;if(!n||!isFinite(n.ft))return null;const up=n.ft>=0.5,dn=n.ft<=-0.5;
+ return {jel:up?"▲":dn?"▼":"■",szin:up?"var(--mint)":dn?"var(--amber)":"var(--muted)",
+  ft:(n.ft>0?"+":n.ft<0?"−":"")+Math.round(Math.abs(n.ft)).toLocaleString("hu-HU")+" Ft",
+  pct:(n.pct>0?"+":n.pct<0?"−":"")+Math.abs(n.pct).toFixed(2).replace(".",",")+"%",d:n.d}};
 const valHtml=()=>{const has=kpi.ertek&&kpi.ertek!=="—";
- return has?'<div class="pfbig">'+esc(kpi.ertek)+'</div><span class="cap">'+esc([kpi.ertekS,kpi.alapv&&kpi.alapv!=="—"?"változás az alaphoz: "+kpi.alapv:""].filter(Boolean).join(" · "))+'</span>'
+ const v=napiValt();
+ return has?'<div class="pfbig">'+esc(kpi.ertek)+'</div>'+(v?'<div style="font-weight:600;color:'+v.szin+';margin:2px 0 4px">'+v.jel+' '+esc(v.ft)+' ('+esc(v.pct)+') <span class="cap" style="font-weight:400">előző napi zárás · '+esc(fmtShort(v.d))+'</span></div>':'')+'<span class="cap">'+esc([kpi.ertekS,kpi.alapv&&kpi.alapv!=="—"?"változás az alaphoz: "+kpi.alapv:""].filter(Boolean).join(" · "))+'</span>'
   :'<span class="empty">Még nincs árfolyam. Az árfolyamokat a 18:00-s frissítés tölti be.</span>'};
 const napiHtml=(clamp)=>napi?'<p class="ptxt'+(clamp?" clamp":"")+'">'+esc(napi.osszefoglalo||"")+'</p><span class="cap">'+esc(fmtDay(napi.datum||napi.id))+'</span>':'<span class="empty">Még nincs napi összefoglaló.</span>';
 const hetiHtml=(clamp)=>heti?'<p class="ptxt'+(clamp?" clamp":"")+'">'+esc(heti.osszefoglalo||"")+'</p><span class="cap">'+esc(fmtShort(heti.kezdet)+" – "+fmtShort(heti.veg))+' · '+((heti.esemenyek||[]).length)+' esemény · jövő héten '+((heti.kovetkezo||[]).length)+' fontos nap</span>':'<span class="empty">Még nincs heti beszámoló.</span>';
@@ -2483,7 +2492,7 @@ function drawPf(){
  $("#penz-heti").innerHTML=hetiHtml(false);
  /* telefon: Ma csempe */
  {const has=kpi.ertek&&kpi.ertek!=="—"&&!/^0\s*Ft$/.test(kpi.ertek);
-  $("#ph-ma-pf").innerHTML='<span class="l">Portfólió · Ft</span><span class="v" style="color:var(--mint);font-size:16px;white-space:nowrap">'+(has?esc(String(kpi.ertek).replace(/\s*Ft\s*$/,"")):"–")+'</span><span class="l">'+(napi?esc(fmtShort(napi.datum||napi.id)):"")+'</span>'}
+  $("#ph-ma-pf").innerHTML='<span class="l">Portfólió · Ft</span><span class="v" style="color:var(--mint);font-size:16px;white-space:nowrap">'+(has?esc(String(kpi.ertek).replace(/\s*Ft\s*$/,"")):"–")+'</span><span class="l">'+(()=>{const v=napiValt();return v&&has?'<b style="color:'+v.szin+';font-weight:600">'+v.jel+' '+esc(v.pct)+'</b> · '+esc(fmtShort(v.d)):(napi?esc(fmtShort(napi.datum||napi.id)):"")})()+'</span>'}
  /* telefon: egyszerű nézet */
  $("#ph-pf-d").textContent=kpi.datum||"";
  $("#ph-pf").innerHTML=valHtml();
@@ -2495,7 +2504,7 @@ function drawPf(){
  $("#ph-pfj-d").textContent=jav?String(jav.honap||""):"";
 }
 document.addEventListener("pf:render",()=>{const t=id=>{const e=document.getElementById(id);return e?e.textContent.trim():""};
- kpi={ertek:t("k-ertek"),ertekS:t("k-ertek-s"),alapv:t("k-alapv"),alapvS:t("k-alapv-s"),datum:t("kpi-date")};drawPf()});
+ kpi={ertek:t("k-ertek"),ertekS:t("k-ertek-s"),alapv:t("k-alapv"),alapvS:t("k-alapv-s"),datum:t("kpi-date"),napi:window.pfNapiValt||null};drawPf()});
 /* a Chart.js rejtett lapon 0 méretű: megjelenéskor átméretezés */
 const kick=()=>{if(location.hash==="#portfolio")setTimeout(()=>window.dispatchEvent(new Event("resize")),50)};
 window.addEventListener("hashchange",kick);kick();
