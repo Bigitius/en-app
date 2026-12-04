@@ -47,17 +47,22 @@
   /* A Google böngészős belépése óránként lejár, és csak érintésre (felhasználói mozdulatra) újítható meg
      észrevétlenül. Ezért lejárt kulcsnál az app a helyi tárból mutatja az adatokat, és az első
      érintésnél csendben megújítja a belépést, majd frissít. */
-  let needTap = false, refreshing = null;
+  let needTap = false, refreshing = null, tapWaiters = [];
   async function getToken() {
     if (token && Date.now() < tokenExp - 60000) return token;
     if (refreshing) return refreshing;
-    if (localStorage.getItem(LS + "belepve")) { needTap = true; setState("frissit"); throw new Error("NEED_TAP"); }
+    if (localStorage.getItem(LS + "belepve")) {
+      // nem hibát adunk: megvárjuk az első érintést, addig a helyi tárból látszik minden
+      needTap = true; setState("frissit");
+      return new Promise((res, rej) => tapWaiters.push({ res, rej }));
+    }
     setState("kell"); throw new Error("Belépés szükséges");
   }
   document.addEventListener("pointerdown", () => {
     if (!needTap || refreshing) return; needTap = false;
     refreshing = requestToken("");
-    refreshing.then(() => { refreshing = null; setState("ok"); poll(true); }, () => { refreshing = null; setState("kell"); });
+    refreshing.then(t => { refreshing = null; setState("ok"); const w = tapWaiters; tapWaiters = []; w.forEach(x => x.res(t)); poll(true); },
+                    e => { refreshing = null; setState("kell"); const w = tapWaiters; tapWaiters = []; w.forEach(x => x.rej(e)); });
   }, true);
 
   /* ---------- állapotsáv (belépés / hiba) ---------- */
