@@ -155,6 +155,29 @@
     s.ver = meta[coll] ? meta[coll].ver : 0;
     persist(); return s;
   }
+  /* Több gyűjtemény (és a _meta) betöltése EGYETLEN kéréssel. */
+  async function loadMany(colls) {
+    await ensureSheet();
+    const list = colls.filter(c => tabs[c] !== undefined);
+    colls.filter(c => tabs[c] === undefined).forEach(c => { const s = store[c] || (store[c] = { docs: {} }); s.docs = {}; s.loaded = true; s.last = 1; s.cached = false; });
+    const ranges = ["_meta!A2:C"].concat(list.map(c => q(c) + "!A2:Z"));
+    const v = await api(SHEETS + "/" + sheetId + "/values:batchGet?valueRenderOption=UNFORMATTED_VALUE&" + ranges.map(r => "ranges=" + encodeURIComponent(r)).join("&"));
+    const vr = v.valueRanges || [];
+    Object.keys(meta).forEach(k => delete meta[k]);
+    ((vr[0] && vr[0].values) || []).forEach((r, i) => { if (r && r[0]) meta[r[0]] = { ver: +r[1] || 0, row: i + 2 }; });
+    list.forEach((c, i) => {
+      const p = parseRows((vr[i + 1] && vr[i + 1].values) || []);
+      const s = store[c] || (store[c] = {});
+      s.docs = p.docs; s.last = p.last; s.loaded = true; s.cached = false; s.ver = meta[c] ? meta[c].ver : 0;
+    });
+    persist();
+    return colls;
+  }
+  let bootP = null;
+  function bootLoad() {
+    if (!bootP) bootP = serial(async () => { await ensureSheet(); const all = Object.keys(tabs).filter(t => t !== "_meta"); await loadMany(all); all.forEach(notify); });
+    return bootP;
+  }
   async function loadMeta() {
     await ensureSheet();
     const v = await api(SHEETS + "/" + sheetId + "/values/" + encodeURIComponent("_meta!A2:C") + "?valueRenderOption=UNFORMATTED_VALUE");
@@ -237,11 +260,11 @@
         const docs = l.map(x => docSnap(coll, x.id, x.d));
         return { docs, size: docs.length, empty: !docs.length, forEach: f => docs.forEach(f) };
       },
-      async get() { if (!(store[coll] && store[coll].loaded)) await serial(() => loadColl(coll)); return self._snap(); },
+      async get() { if (!(store[coll] && store[coll].loaded)) { await bootLoad(); if (!(store[coll] && store[coll].loaded)) await serial(() => loadColl(coll)); } return self._snap(); },
       onSnapshot(fn, err) {
         const l = { coll, fn: () => fn(self._snap()) }; listeners.push(l);
         if (store[coll] && store[coll].docs && Object.keys(store[coll].docs).length) setTimeout(l.fn, 0); // gyors indulás a helyi tárból
-        (store[coll] && store[coll].loaded ? Promise.resolve() : serial(() => loadColl(coll))).then(l.fn, e => { if (err) err(e); });
+        (store[coll] && store[coll].loaded ? Promise.resolve() : bootLoad().then(() => store[coll] && store[coll].loaded ? 0 : serial(() => loadColl(coll)))).then(l.fn, e => { if (err) err(e); });
         return () => { const i = listeners.indexOf(l); if (i >= 0) listeners.splice(i, 1); };
       }
     };
@@ -252,14 +275,14 @@
     const snap = () => docSnap(coll, id, (store[coll] && store[coll].docs[id]) || null);
     return {
       id, path: coll + "/" + id,
-      async get() { if (!(store[coll] && store[coll].loaded)) await serial(() => loadColl(coll)); return snap(); },
+      async get() { if (!(store[coll] && store[coll].loaded)) { await bootLoad(); if (!(store[coll] && store[coll].loaded)) await serial(() => loadColl(coll)); } return snap(); },
       set(data, opt) { return serial(async () => { const cur = store[coll] && store[coll].loaded ? store[coll] : await loadColl(coll); const old = cur.docs[id]; const d = opt && opt.merge && old ? Object.assign({}, old.data, data) : data; return writeDoc(coll, id, d); }); },
       update(data) { return serial(async () => { const cur = store[coll] && store[coll].loaded ? store[coll] : await loadColl(coll); const old = cur.docs[id]; if (!old) throw new Error("Nincs ilyen dokumentum: " + coll + "/" + id); return writeDoc(coll, id, Object.assign({}, old.data, data)); }); },
       delete() { return serial(() => deleteDoc(coll, id)); },
       onSnapshot(fn, err) {
         const l = { coll, fn: () => fn(snap()) }; listeners.push(l);
         if (store[coll] && store[coll].docs && store[coll].docs[id]) setTimeout(l.fn, 0);
-        (store[coll] && store[coll].loaded ? Promise.resolve() : serial(() => loadColl(coll))).then(l.fn, e => { if (err) err(e); });
+        (store[coll] && store[coll].loaded ? Promise.resolve() : bootLoad().then(() => store[coll] && store[coll].loaded ? 0 : serial(() => loadColl(coll)))).then(l.fn, e => { if (err) err(e); });
         return () => { const i = listeners.indexOf(l); if (i >= 0) listeners.splice(i, 1); };
       }
     };
@@ -274,10 +297,12 @@
   async function poll(force) {
     if (document.hidden && !force) return;
     try {
+      if (!bootP) { await bootLoad(); lastFull = Date.now(); if (lastState !== "kell") setState("ok"); return; }
+      await bootP;
       const full = force || Date.now() - lastFull > FULL_MS;
-      let ch = await serial(() => loadMeta());
-      if (full) { ch = Object.keys(store).filter(k => store[k].loaded || store[k].cached); lastFull = Date.now(); }
-      for (const c of ch) { await serial(() => loadColl(c)); notify(c); }
+      let ch = full ? Object.keys(store).filter(k => store[k].loaded || store[k].cached) : await serial(() => loadMeta());
+      if (full) lastFull = Date.now();
+      if (ch.length) { await serial(() => loadMany(ch)); ch.forEach(notify); }
       if (lastState !== "kell") setState("ok");
     } catch (e) { if (String(e.message) !== "NEED_TAP" && lastState !== "kell") console.warn(e); }
   }
