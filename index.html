@@ -2492,7 +2492,7 @@ function drawPf(){
  $("#penz-heti").innerHTML=hetiHtml(false);
  /* telefon: Ma csempe */
  {const has=kpi.ertek&&kpi.ertek!=="—"&&!/^0\s*Ft$/.test(kpi.ertek);
-  $("#ph-ma-pf").innerHTML='<span class="l">Portfólió · Ft</span><span class="v" style="color:var(--mint);font-size:16px;white-space:nowrap">'+(has?esc(String(kpi.ertek).replace(/\s*Ft\s*$/,"")):"–")+'</span><span class="l">'+(()=>{const v=napiValt();return v&&has?'<b style="color:'+v.szin+';font-weight:600">'+v.jel+' '+esc(v.pct)+'</b> · '+esc(fmtShort(v.d)):(napi?esc(fmtShort(napi.datum||napi.id)):"")})()+'</span>'}
+  $("#ph-ma-pf").innerHTML='<span class="l">Portfólió · Ft</span><span class="v" style="color:var(--mint);font-size:16px;white-space:nowrap">'+(has?esc(String(kpi.ertek).replace(/\s*Ft\s*$/,"")):"–")+'</span><span class="l">'+(()=>{const v=napiValt();return v&&has?'<b style="color:'+v.szin+';font-weight:600">'+v.jel+' '+esc(v.pct)+'</b>':(napi?esc(fmtShort(napi.datum||napi.id)):"")})()+'</span>'}
  /* telefon: egyszerű nézet */
  $("#ph-pf-d").textContent=kpi.datum||"";
  $("#ph-pf").innerHTML=valHtml();
