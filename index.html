@@ -173,6 +173,17 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
 @media (max-width:1000px){.app{grid-template-columns:76px minmax(0,1fr)}.side{padding:20px 10px}.nav span,.side-foot,.side-logo b{display:none}.nav{justify-content:center;padding:0}.side-logo{justify-content:center;padding:0 0 16px}}
 </style>
 <style>
+/* 5. szakasz (2. rész): gyógyszerek, időpontok, leletek */
+.orvstrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:4px 0 8px}
+.orvstrip>div{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.orvstrip .todo div{align-items:baseline}
+.gy-ido{display:inline-block;min-width:48px;font-size:12px;font-weight:600;color:var(--muted)}
+.vpf-row.ip-row{display:flex;flex-wrap:wrap}
+.ip-row .field{min-width:140px;flex:1}
+#ip-form .field input,#ip-form .field select{font:500 15px var(--ft)}
+.ipform{margin-top:10px}.ipform summary{cursor:pointer;list-style:none}
+.xmini{background:none;border:1px solid var(--line);border-radius:10px;color:var(--muted);font:500 12px var(--ft);padding:4px 8px;cursor:pointer}
+.xmini.ask{border-color:var(--amber);color:var(--amber)}
 /* 4. szakasz: hírek + portfólió */
 .hl-row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,320px);gap:12px;overflow-x:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-behavior:smooth;touch-action:pan-y}
 .hl-row::-webkit-scrollbar{display:none}
@@ -342,7 +353,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
       <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
         <div class="card card-amber"><div class="card-h"><span class="card-t c-amber">Mai vacsora</span><span class="cap">interfood</span></div><div id="ma-vacs"><p class="empty" style="margin:0">Betöltés…</p></div></div>
         <div class="card"><div class="card-h"><span class="card-t">Portfólió</span><a class="cap lnk" href="#portfolio">részletek →</a></div><div id="ma-pf"><span class="empty">Betöltés…</span></div></div>
-        <div class="card card-amber"><div class="card-h"><span class="card-t c-amber">Mai teendők</span></div><div id="ma-teendo" class="todo"><span class="empty">Betöltés…</span></div><div class="when">Gyógyszerek: <b>5. szakasz</b></div></div>
+        <div class="card card-amber"><div class="card-h"><span class="card-t c-amber">Mai teendők</span></div><div id="ma-teendo" class="todo"><span class="empty">Betöltés…</span></div><div id="ma-orv" class="todo"></div></div>
       </div>
       <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
         <div class="card"><div class="card-h"><span class="card-t">Fizetendő számlák</span><a class="cap lnk" href="#penz">pénz →</a></div><div id="ma-szamla" class="todo"><span class="empty">Betöltés…</span></div></div>
@@ -370,7 +381,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
         <div class="card card-amber" style="grid-row:span 2"><div class="card-h"><span class="card-t c-amber">Bevásárlás</span><span class="cap" id="het-bev-n"></span></div><div class="bev" id="het-bev"><span class="empty">Betöltés…</span></div></div>
         <div class="card"><div class="card-h"><span class="card-t">Portfólió · heti beszámoló</span><a class="cap lnk" href="#portfolio">részletek →</a></div><div id="het-pf"><span class="empty">Betöltés…</span></div></div>
       </div>
-      <div class="card"><div class="card-h"><span class="card-t">A hét eseményei</span><span class="cap">számlák és fodrász · vizsgálatok: 5. szakasz</span></div><div id="het-esem" class="todo"><span class="empty">Betöltés…</span></div></div>
+      <div class="card"><div class="card-h"><span class="card-t">A hét eseményei</span><span class="cap">számlák, fodrász, orvosi időpontok, receptek</span></div><div id="het-esem" class="todo"><span class="empty">Betöltés…</span></div><div id="het-orv" class="todo"></div></div>
     </section>
 
     <!-- EGÉSZSÉG -->
@@ -379,6 +390,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
       <div class="card" id="eg-vp">
         <div class="card-h"><span class="card-t">Vérnyomás</span><span class="cap" id="eg-vp-src"></span></div>
         <div class="vpstats" id="eg-stats"></div>
+        <div class="orvstrip" id="eg-vp-orv"></div>
         <div class="vpgrid">
           <div style="display:flex;flex-direction:column;gap:12px">
             <div id="eg-chart"></div>
@@ -411,11 +423,22 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
       </div>
       <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
         <div class="card"><div class="card-h"><span class="card-t">Alvás és mozgás</span><span class="cap" id="eg-hc-d">óra · Drive</span></div><div id="eg-hc"><span class="empty">Betöltés…</span></div></div>
-        <div class="card"><div class="card-h"><span class="card-t">Gyógyszerek</span><span class="cap">adag, recept</span></div><p class="empty" style="margin:0">Még nincs gyógyszer felvéve.</p><div class="when"><b>5. szakasz</b></div></div>
-        <div class="card card-amber"><div class="card-h"><span class="card-t c-amber">Gyógyszerszedés</span><span class="cap">reggel · este</span></div><p class="empty" style="margin:0">Még nincs pipa.</p><div class="when"><b>5. szakasz</b></div></div>
-        <div class="card"><div class="card-h"><span class="card-t">Időpontok</span><span class="cap">EESZT-levelek</span></div><p class="empty" style="margin:0">Még nincs vizsgálat-időpont.</p><div class="when"><b>5. szakasz</b></div></div>
-        <div class="card"><div class="card-h"><span class="card-t">Leletek</span><span class="cap">Gmail</span></div><p class="empty" style="margin:0">Még nincs lelet.</p><div class="when"><b>5. szakasz</b></div></div>
-        <div class="card"><div class="card-h"><span class="card-t">Kiegészítők és mérések</span></div><p class="empty" style="margin:0">Még nincs adat.</p><div class="when"><b>5. szakasz</b></div></div>
+        <div class="card" id="eg-gy-card" style="grid-column:1/-1"><div class="card-h"><span class="card-t">Gyógyszerek</span><span class="cap">adag · következő recept (havi adag, 30 nap)</span></div><div id="eg-gy"><span class="empty">Betöltés…</span></div></div>
+        <div class="card" style="grid-column:1/-1"><div class="card-h"><span class="card-t">Időpontok, beutalók</span><span class="cap">EESZT-levelek · reggeli gyűjtés</span></div><div id="eg-ip"><span class="empty">Betöltés…</span></div>
+          <details class="ipform"><summary class="cap lnk">+ időpont kézzel / szerkesztés</summary>
+            <form class="vpf" id="ip-form" autocomplete="off"><input type="hidden" id="ip-id">
+              <div class="vpf-row ip-row">
+                <div class="field"><label for="ip-d">Nap</label><input id="ip-d" type="date"></div>
+                <div class="field"><label for="ip-t">Idő</label><input id="ip-t" type="time"></div>
+                <div class="field"><label for="ip-dsz">Ha nincs pontos nap</label><input id="ip-dsz" placeholder="pl. március vége"></div>
+                <div class="field"><label for="ip-sz">Szakrendelés</label><input id="ip-sz" placeholder="pl. Gasztroenterológia"></div>
+                <div class="field"><label for="ip-h">Hely</label><input id="ip-h" placeholder="intézmény, város"></div>
+                <div class="field"><label for="ip-a">Állapot</label><select id="ip-a"><option value="foglalt">foglalt</option><option value="foglalni kell">még foglalni kell</option></select></div>
+                <button class="btn btn-primary" type="submit">Mentés</button><button class="btn" type="button" id="ip-uj">Új</button>
+              </div><span class="cap" id="ip-msg" role="status"></span>
+            </form></details></div>
+        <div class="card" style="grid-column:1/-1"><div class="card-h"><span class="card-t">Leletek</span><a class="cap lnk" href="https://drive.google.com/drive/folders/1MG2FbRMMl54tF9U07EDn5GUG_XbFKBfS" target="_blank" rel="noopener">Drive: ÉN app/leletek →</a></div><div id="eg-lel"><span class="empty">Betöltés…</span></div></div>
+        <div class="card"><div class="card-h"><span class="card-t">Kiegészítők és mérések</span></div><p class="empty" style="margin:0">Még nincs adat.</p><div class="when"><b>később</b></div></div>
         <div class="card card-amber"><div class="card-h"><span class="card-t c-amber">Étrend</span><span class="cap">interfood</span></div><p class="empty" style="margin:0">Még nincs heti étrend.</p><div class="when"><b>6. szakasz</b></div></div>
       </div>
     </section>
@@ -893,7 +916,7 @@ const NEV={"01-01":"Fruzsina","01-02":"Ábel","01-03":"Genovéva, Benjámin","01
 const HO=["január","február","március","április","május","június","július","augusztus","szeptember","október","november","december"];
 const NAP=["vasárnap","hétfő","kedd","szerda","csütörtök","péntek","szombat"];
 const NAPR=["V","H","K","Sze","Cs","P","Szo"];
-const COLLS=[["vp_meresek","vérnyomás-mérések"],["vp_level","havi levél"],["gyogyszerek","gyógyszerek"],["gyogyszer_szedes","szedés"],["idopontok","időpontok"],["bevasarlas","bevásárlás"],["hirek","hírek"],["hirek_meta","hírek napló"],["pf_alapok","alapok"],["pf_szamlak","számlák"],["pf_tranzakciok","tranzakciók"],["pf_arak","árfolyamok"],["pf_napi","napi összefoglaló"],["pf_heti","heti beszámoló"],["pf_javaslatok","javaslatok"],["pf_meta","portfólió napló"],["pf_celaranyok","célarányok"],["pf_naplo","döntésnapló"],["koltseg_tetelek","költség-törzslista"],["koltsegek","költségek"],["fodrasz","fodrász"],["egeszseg_napi","alvás, mozgás"],["meta","háttérfeladatok"]];
+const COLLS=[["vp_meresek","vérnyomás-mérések"],["vp_level","havi levél"],["gyogyszerek","gyógyszerek"],["idopontok","időpontok"],["leletek","leletek"],["bevasarlas","bevásárlás"],["hirek","hírek"],["hirek_meta","hírek napló"],["pf_alapok","alapok"],["pf_szamlak","számlák"],["pf_tranzakciok","tranzakciók"],["pf_arak","árfolyamok"],["pf_napi","napi összefoglaló"],["pf_heti","heti beszámoló"],["pf_javaslatok","javaslatok"],["pf_meta","portfólió napló"],["pf_celaranyok","célarányok"],["pf_naplo","döntésnapló"],["koltseg_tetelek","költség-törzslista"],["koltsegek","költségek"],["fodrasz","fodrász"],["egeszseg_napi","alvás, mozgás"],["meta","háttérfeladatok"]];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const now=new Date(),p2=n=>String(n).padStart(2,"0");
 const key=d=>p2(d.getMonth()+1)+"-"+p2(d.getDate());
@@ -2731,6 +2754,121 @@ new MutationObserver(()=>drawWeek()).observe($("#days"),{childList:true});
  try{db=await claude.use("db")}catch(e){db=null}
  if(!db){["#eg-hc","#ph-eg-hc"].forEach(s=>{if($(s))$(s).innerHTML='<span class="empty">Az adatbázis nem érhető el (bejelentkezés kell).</span>'});return}
  db.collection("egeszseg_napi").onSnapshot(s=>{N={};(s&&s.docs||[]).forEach(d=>{const v=d.data();if(v&&v.datum)N[v.datum]=v});all();setTimeout(drawWeek,300)},()=>{if($("#eg-hc"))$("#eg-hc").innerHTML='<span class="empty">Hiba a betöltéskor.</span>'});
+})();
+}
+</script>
+<script>
+/* 5. szakasz (2. rész): gyógyszerek, időpontok/beutalók, leletek – CSAK GÉPEN (a telefonos nézetbe nem kerül) */
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const p2=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
+const parseD=s=>{const p=String(s).split("-");return new Date(+p[0],+p[1]-1,+p[2])};
+const today=()=>ymd(new Date());
+const plus=(s,n)=>{const d=parseD(s);d.setDate(d.getDate()+n);return ymd(d)};
+const diff=(a,b)=>Math.round((parseD(a)-parseD(b))/864e5);
+const HO=["jan.","febr.","márc.","ápr.","máj.","jún.","júl.","aug.","szept.","okt.","nov.","dec."];
+const NAPR=["V","H","K","Sze","Cs","P","Szo"];
+const fd=s=>{if(!s)return"";const d=parseD(s);return (d.getFullYear()!==new Date().getFullYear()?d.getFullYear()+". ":"")+HO[d.getMonth()]+" "+d.getDate()+". "+NAPR[d.getDay()]};
+const mulva=n=>n===0?"ma":n===1?"holnap":n===-1?"tegnap":n>0?n+" nap múlva":(-n)+" napja";
+const CIKLUS=30,JELZES=3; /* havi adag; jelzés 3 nappal előtte */
+let G=[],I=[],L=[],db=null,ok={g:false,i:false,l:false};
+
+const aktiv=()=>G.filter(g=>g.aktiv!==false).sort((a,b)=>(a.sorrend||99)-(b.sorrend||99));
+const recCol=n=>n<0||n===0?"var(--red)":n<=JELZES?"var(--amber)":"var(--soft)";
+const ipNap=x=>x.datum||(x.honap?x.honap+"-28":"");
+const ipMult=x=>x.datum&&x.datum<today();
+const ipCim=x=>esc(x.szakrendeles||"Vizsgálat")+(x.hely?' <span class="cap">· '+esc(x.hely)+'</span>':'');
+const ipMikor=x=>x.datum?fd(x.datum)+(x.ido?" "+esc(x.ido):""):esc(x.datum_szoveg||"nap még nincs");
+const adagSor=(g,k)=>g[k]?(g[k]===1?"1 db":g[k]+" db"):"";
+
+function drawGy(){
+ const el=$("#eg-gy");if(!el||!ok.g)return;
+ const a=aktiv();
+ if(!a.length){el.innerHTML='<span class="empty">Még nincs gyógyszer felvéve.</span>';return}
+ el.innerHTML='<table class="tbl"><thead><tr><th>Gyógyszer</th><th>Reggel</th><th>Este</th><th>Felírta</th><th>Utolsó kiváltás</th><th>Következő recept</th><th></th></tr></thead><tbody>'+
+  a.map(g=>{const n=g.kovetkezo_recept?diff(g.kovetkezo_recept,today()):null;
+   return '<tr data-gy="'+esc(g.id)+'"><td><b class="num" style="color:var(--ink)">'+esc(g.nev)+'</b>'+(g.leiras?'<br><span class="cap">'+esc(g.leiras)+'</span>':'')+'</td>'+
+    '<td>'+esc(adagSor(g,"reggel")||"–")+'</td><td>'+esc(adagSor(g,"este")||"–")+'</td><td>'+esc(g.felirta||"")+'</td>'+
+    '<td><input type="date" class="dinp gy-kiv" value="'+esc(g.utolso_kivaltas||"")+'" aria-label="Utolsó kiváltás: '+esc(g.nev)+'"></td>'+
+    '<td>'+(n==null?"–":'<span style="color:'+recCol(n)+'">●</span> '+esc(fd(g.kovetkezo_recept))+' <span class="cap">· '+mulva(n)+'</span>')+
+     (g.recept_ervenyes_ig?'<br><span class="cap">mostani recept érvényes: '+esc(fd(g.recept_ervenyes_ig))+'-ig</span>':'')+'</td>'+
+    '<td><button class="btn gy-ma" type="button">Kiváltottam</button></td></tr>'}).join("")+'</tbody></table>'+
+  '<span class="cap" style="display:block;margin-top:6px">A „Kiváltottam” a mai napot írja be, a következő recept 30 nap múlva esedékes; 3 nappal előtte a reggeli gyűjtés szól a telefonon. A dátum kézzel is átírható.</span>';
+}
+function drawIp(){
+ const el=$("#eg-ip");if(!el||!ok.i)return;
+ const s=I.slice().sort((a,b)=>ipNap(a)<ipNap(b)?-1:1),jovo=s.filter(x=>!ipMult(x)),mult=s.filter(ipMult).reverse();
+ const sor=(x,m)=>{const n=x.datum?diff(x.datum,today()):null,col=m?"var(--muted)":x.allapot==="foglalni kell"?"var(--amber)":n!=null&&n<=1?"var(--amber)":"var(--mint)";
+  return '<tr data-ip="'+esc(x.id)+'"><td><span style="color:'+col+'">●</span> '+ipMikor(x)+(n!=null&&!m?' <span class="cap">· '+mulva(n)+'</span>':'')+'</td><td>'+ipCim(x)+'</td><td>'+(m?"lezajlott":esc(x.allapot||"foglalt"))+'</td><td>'+(x.beutalo?'<span class="cap">'+esc(x.beutalo)+'</span>':'')+(x.level?' <a class="cap lnk" href="'+esc(x.level)+'" target="_blank" rel="noopener">levél</a>':'')+'</td>'+
+   '<td style="white-space:nowrap"><button class="xmini ip-ed" type="button">szerk.</button> <button class="xmini ip-del" type="button">&times;</button></td></tr>'};
+ el.innerHTML=(s.length?'<table class="tbl"><thead><tr><th>Mikor</th><th>Mi, hol</th><th>Állapot</th><th>Beutaló, forrás</th><th></th></tr></thead><tbody>'+
+  (jovo.length?jovo.map(x=>sor(x,false)).join(""):'<tr><td colspan="5">Nincs előttünk álló időpont.</td></tr>')+
+  mult.slice(0,6).map(x=>sor(x,true)).join("")+'</tbody></table>':'<span class="empty">Még nincs vizsgálat-időpont.</span>');
+}
+function drawLel(){
+ const el=$("#eg-lel");if(!el||!ok.l)return;
+ const s=L.slice().sort((a,b)=>a.datum<b.datum?1:-1);
+ el.innerHTML=s.length?'<table class="tbl"><thead><tr><th>Nap</th><th>Vizsgálat</th><th>Hol</th><th></th></tr></thead><tbody>'+s.map(x=>'<tr><td>'+esc(fd(x.datum))+'</td><td style="color:var(--ink)">'+esc(x.tipus)+'</td><td>'+esc(x.intezmeny||"")+'</td><td>'+(x.link?'<a class="cap lnk" href="'+esc(x.link)+'" target="_blank" rel="noopener">megnyitás →</a>':'')+'</td></tr>').join("")+'</tbody></table>':'<span class="empty">Még nincs lelet.</span>';
+}
+function drawVp(){
+ const el=$("#eg-vp-orv");if(!el||!ok.g||!ok.i)return;
+ const a=aktiv(),k=t=>a.filter(g=>g[t]).map(g=>'<div><span class="gy-ido">'+t+'</span><span><b>'+esc(g.nev)+'</b> <span class="cap">· '+esc(adagSor(g,t))+'</span></span></div>').join("");
+ const jovo=I.filter(x=>!ipMult(x)).sort((x,y)=>ipNap(x)<ipNap(y)?-1:1);
+ el.innerHTML='<div><span class="lbl">Aktuális gyógyszerek</span>'+(a.length?'<div class="todo">'+k("reggel")+k("este")+'</div>':'<span class="empty">Nincs felvéve.</span>')+'</div>'+
+  '<div><span class="lbl">Beutalók, vizsgálat-foglalások</span>'+(jovo.length?'<div class="todo">'+jovo.map(x=>'<div><span style="color:'+(x.allapot==="foglalni kell"?"var(--amber)":"var(--mint)")+'">●</span><span>'+ipCim(x)+' <span class="cap">· '+ipMikor(x)+' · '+esc(x.allapot||"foglalt")+'</span></span></div>').join("")+'</div>':'<span class="empty">Nincs nyitott beutaló vagy foglalás.</span>')+'</div>';
+}
+function drawTeendo(){
+ if(!ok.g||!ok.i)return;
+ const ma=today(),x=[];
+ aktiv().forEach(g=>{if(!g.kovetkezo_recept)return;const n=diff(g.kovetkezo_recept,ma);if(n<=JELZES)x.push([g.kovetkezo_recept,recCol(n),"Recept: "+esc(g.nev)+" <span class=\"cap\">· "+(n<0?"esedékes volt "+(-n)+" napja":mulva(n))+"</span>"])});
+ I.forEach(i=>{if(i.datum&&!ipMult(i)){const n=diff(i.datum,ma);if(n<=1)x.push([i.datum,"var(--amber)",esc(i.szakrendeles||"Vizsgálat")+" "+esc(i.ido||"")+" <span class=\"cap\">· "+mulva(n)+"</span>"])}
+  if(i.allapot==="foglalni kell")x.push([ma,"var(--amber)","Időpontot kell foglalni: "+esc(i.szakrendeles||"vizsgálat")])});
+ const m=$("#ma-orv");if(m)m.innerHTML=x.map(([,c,t])=>'<div><span style="color:'+c+'">●</span><span>'+t+'</span></div>').join("");
+ const t=new Date(),mon=new Date(t.getFullYear(),t.getMonth(),t.getDate()-((t.getDay()+6)%7)),mo=ymd(mon),su=plus(mo,6),e=[];
+ aktiv().forEach(g=>{if(g.kovetkezo_recept&&g.kovetkezo_recept>=mo&&g.kovetkezo_recept<=su)e.push([g.kovetkezo_recept,"var(--amber)","Recept: "+esc(g.nev)])});
+ I.forEach(i=>{if(i.datum&&i.datum>=mo&&i.datum<=su)e.push([i.datum,"var(--blue)",esc(i.szakrendeles||"Vizsgálat")+" "+esc(i.ido||"")])});
+ e.sort((a,b)=>a[0]<b[0]?-1:1);
+ const h=$("#het-orv");if(h)h.innerHTML=e.map(([d,c,tx])=>'<div><span style="color:'+c+'">●</span><span><span class="cap">'+esc(fd(d))+'</span> · '+tx+'</span></div>').join("");
+}
+const all=()=>{drawGy();drawIp();drawLel();drawVp();drawTeendo()};
+
+/* gyógyszer: Kiváltottam / dátum átírása */
+async function kivalt(id,nap,btn){
+ if(!db)return;const g=G.find(x=>x.id===id);if(!g)return;
+ if(btn){btn.disabled=true;btn.textContent="…"}
+ try{await db.doc("gyogyszerek/"+id).set(Object.assign({},g,{utolso_kivaltas:nap,kovetkezo_recept:plus(nap,CIKLUS)}));if(btn)btn.textContent="Megjegyeztem"}
+ catch(e){if(btn){btn.disabled=false;btn.textContent="Nem sikerült"}}
+}
+document.addEventListener("click",e=>{const b=e.target.closest(".gy-ma");if(!b)return;const r=b.closest("[data-gy]");kivalt(r.dataset.gy,today(),b)});
+document.addEventListener("change",e=>{const i=e.target.closest(".gy-kiv");if(!i||!i.value)return;kivalt(i.closest("[data-gy]").dataset.gy,i.value,null)});
+
+/* időpont: szerkesztés, törlés (két kattintás), mentés */
+const F=["d","t","dsz","sz","h","a"];
+function tolt(x){$("#ip-id").value=x?x.id:"";$("#ip-d").value=x&&x.datum||"";$("#ip-t").value=x&&x.ido||"";$("#ip-dsz").value=x&&x.datum_szoveg||"";$("#ip-sz").value=x&&x.szakrendeles||"";$("#ip-h").value=x&&x.hely||"";$("#ip-a").value=x&&x.allapot==="foglalni kell"?"foglalni kell":"foglalt";$("#ip-msg").textContent=x?"Szerkesztés: "+(x.szakrendeles||""):""}
+document.addEventListener("click",async e=>{
+ const ed=e.target.closest(".ip-ed");if(ed){const x=I.find(y=>y.id===ed.closest("[data-ip]").dataset.ip);tolt(x);const d=$(".ipform");if(d)d.open=true;$("#ip-d").focus();return}
+ const b=e.target.closest(".ip-del");if(!b)return;
+ if(!b.classList.contains("ask")){b.classList.add("ask");b.textContent="Törlöd?";setTimeout(()=>{if(b.isConnected){b.classList.remove("ask");b.innerHTML="&times;"}},8000);return}
+ if(!db)return;b.disabled=true;try{await db.doc("idopontok/"+b.closest("[data-ip]").dataset.ip).delete()}catch(err){b.disabled=false;b.textContent="Hiba"}
+});
+if($("#ip-uj"))$("#ip-uj").addEventListener("click",()=>tolt(null));
+if($("#ip-form"))$("#ip-form").addEventListener("submit",async e=>{e.preventDefault();const m=$("#ip-msg");
+ if(!db){m.textContent="Az adatbázis nem érhető el.";return}
+ const sz=$("#ip-sz").value.trim(),d=$("#ip-d").value,dsz=$("#ip-dsz").value.trim();
+ if(!sz){m.textContent="A szakrendelés kell.";return} if(!d&&!dsz){m.textContent="Adj meg napot, vagy írd be, kb. mikor lesz.";return}
+ const id=$("#ip-id").value||((d||"nincs-nap")+"-"+sz.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").slice(0,30));
+ const regi=I.find(x=>x.id===id)||{};
+ const rec=Object.assign({},regi,{id,datum:d||null,ido:$("#ip-t").value||null,datum_szoveg:d?null:dsz,szakrendeles:sz,hely:$("#ip-h").value.trim(),allapot:$("#ip-a").value,forras:regi.forras||"kézi"});
+ try{await db.doc("idopontok/"+id).set(rec);m.textContent="Mentve.";tolt(null);m.textContent="Mentve."}catch(err){m.textContent="Nem sikerült menteni."}
+});
+
+(async()=>{
+ try{db=await claude.use("db")}catch(e){db=null}
+ if(!db){["#eg-gy","#eg-ip","#eg-lel"].forEach(s=>{if($(s))$(s).innerHTML='<span class="empty">Az adatbázis nem érhető el (bejelentkezés kell).</span>'});return}
+ const fig=(c,k,set)=>db.collection(c).onSnapshot(s=>{set((s&&s.docs||[]).map(d=>Object.assign({id:d.id},d.data())));ok[k]=true;all()},()=>{ok[k]=true;all()});
+ fig("gyogyszerek","g",v=>G=v);fig("idopontok","i",v=>I=v);fig("leletek","l",v=>L=v);
 })();
 }
 </script>
