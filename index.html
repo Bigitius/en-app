@@ -173,6 +173,12 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
 @media (max-width:1000px){.app{grid-template-columns:76px minmax(0,1fr)}.side{padding:20px 10px}.nav span,.side-foot,.side-logo b{display:none}.nav{justify-content:center;padding:0}.side-logo{justify-content:center;padding:0 0 16px}}
 </style>
 <style>
+/* 6. szakasz: étrend, kiegészítők, testmérések */
+.tmgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:1100px){.tmgrid{grid-template-columns:1fr}}
+.vpf-row.tm-row{display:flex;flex-wrap:wrap}.tm-row .field{min-width:110px;flex:1}
+#tm-form .field input{font:600 18px var(--fd)}
+.etsum{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px}
 /* 5. szakasz (2. rész): gyógyszerek, időpontok, leletek */
 .orvstrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:4px 0 8px}
 .orvstrip>div{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
@@ -353,7 +359,7 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
       <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
         <div class="card card-amber"><div class="card-h"><span class="card-t c-amber">Mai vacsora</span><span class="cap">interfood</span></div><div id="ma-vacs"><p class="empty" style="margin:0">Betöltés…</p></div></div>
         <div class="card"><div class="card-h"><span class="card-t">Portfólió</span><a class="cap lnk" href="#portfolio">részletek →</a></div><div id="ma-pf"><span class="empty">Betöltés…</span></div></div>
-        <div class="card card-amber"><div class="card-h"><span class="card-t c-amber">Mai teendők</span></div><div id="ma-teendo" class="todo"><span class="empty">Betöltés…</span></div><div id="ma-orv" class="todo"></div></div>
+        <div class="card card-amber"><div class="card-h"><span class="card-t c-amber">Mai teendők</span></div><div id="ma-teendo" class="todo"><span class="empty">Betöltés…</span></div><div id="ma-orv" class="todo"></div><div id="ma-tm" class="todo"></div></div>
       </div>
       <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
         <div class="card"><div class="card-h"><span class="card-t">Fizetendő számlák</span><a class="cap lnk" href="#penz">pénz →</a></div><div id="ma-szamla" class="todo"><span class="empty">Betöltés…</span></div></div>
@@ -438,8 +444,20 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
               </div><span class="cap" id="ip-msg" role="status"></span>
             </form></details></div>
         <div class="card" style="grid-column:1/-1"><div class="card-h"><span class="card-t">Leletek</span><a class="cap lnk" href="https://drive.google.com/drive/folders/1MG2FbRMMl54tF9U07EDn5GUG_XbFKBfS" target="_blank" rel="noopener">Drive: ÉN app/leletek →</a></div><div id="eg-lel"><span class="empty">Betöltés…</span></div></div>
-        <div class="card"><div class="card-h"><span class="card-t">Kiegészítők és mérések</span></div><p class="empty" style="margin:0">Még nincs adat.</p><div class="when"><b>később</b></div></div>
-        <div class="card card-amber"><div class="card-h"><span class="card-t c-amber">Étrend</span><span class="cap">interfood</span></div><p class="empty" style="margin:0">Még nincs heti étrend.</p><div class="when"><b>6. szakasz</b></div></div>
+        <div class="card card-amber" style="grid-column:1/-1"><div class="card-h"><span class="card-t c-amber">Étrend · <span id="eg-et-cim">e heti vacsorák</span></span><span class="cap">interfood · csütörtöki feladat</span></div><div id="eg-et"><span class="empty">Betöltés…</span></div></div>
+        <div class="card" style="grid-column:1/-1"><div class="card-h"><span class="card-t">Étrend-kiegészítők</span><span class="cap">adag · mikor</span></div><div id="eg-kg"><span class="empty">Betöltés…</span></div></div>
+        <div class="card" style="grid-column:1/-1"><div class="card-h"><span class="card-t">Testmérések</span><span class="cap">súly, derékbőség · kéthetente hétfő reggel</span></div>
+          <div class="tmgrid"><div id="eg-tm-chart"><span class="empty">Betöltés…</span></div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <form class="vpf" id="tm-form" autocomplete="off"><span class="lbl">Új mérés</span>
+                <div class="vpf-row tm-row">
+                  <div class="field"><label for="tm-d">Nap</label><input id="tm-d" type="date"></div>
+                  <div class="field"><label for="tm-s">Súly (kg)</label><input id="tm-s" inputmode="decimal" placeholder="95,4"></div>
+                  <div class="field"><label for="tm-k">Derék (cm)</label><input id="tm-k" inputmode="decimal" placeholder="104"></div>
+                  <button class="btn btn-primary" type="submit">Mentés</button>
+                </div><span class="cap" id="tm-msg" role="status"></span></form>
+              <div id="eg-tm-list"></div>
+            </div></div></div>
       </div>
     </section>
 
@@ -881,6 +899,16 @@ details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;c
       <span class="cap" id="ph-msg" role="status"></span>
     </form>
     <div class="card"><div class="card-h"><span class="card-t">Utolsó 10 nap</span><span class="cap" id="ph-avg"></span></div><div class="vplist" id="ph-list"><span class="empty">Betöltés…</span></div></div>
+    <form class="card" id="ph-tm-form" style="gap:12px" autocomplete="off">
+      <div class="card-h"><span class="card-t">Testmérés</span><span class="cap" id="ph-tm-last"></span></div>
+      <div class="f3">
+        <div class="field"><label for="ph-tm-d">Nap</label><input id="ph-tm-d" type="date" style="font:500 16px var(--ft)"></div>
+        <div class="field"><label for="ph-tm-s">Súly kg</label><input id="ph-tm-s" inputmode="decimal" placeholder="95,4"></div>
+        <div class="field"><label for="ph-tm-k">Derék cm</label><input id="ph-tm-k" inputmode="decimal" placeholder="104"></div>
+      </div>
+      <button class="btn btn-primary" type="submit">Mentés</button>
+      <span class="cap" id="ph-tm-msg" role="status"></span>
+    </form>
     <div class="card"><div class="card-h"><span class="card-t">Alvás és reggeli biciklizés</span><span class="cap" id="ph-eg-hc-d">óra</span></div><div id="ph-eg-hc"><span class="empty">Betöltés…</span></div></div>
   </section>
 
@@ -916,7 +944,7 @@ const NEV={"01-01":"Fruzsina","01-02":"Ábel","01-03":"Genovéva, Benjámin","01
 const HO=["január","február","március","április","május","június","július","augusztus","szeptember","október","november","december"];
 const NAP=["vasárnap","hétfő","kedd","szerda","csütörtök","péntek","szombat"];
 const NAPR=["V","H","K","Sze","Cs","P","Szo"];
-const COLLS=[["vp_meresek","vérnyomás-mérések"],["vp_level","havi levél"],["gyogyszerek","gyógyszerek"],["idopontok","időpontok"],["leletek","leletek"],["bevasarlas","bevásárlás"],["hirek","hírek"],["hirek_meta","hírek napló"],["pf_alapok","alapok"],["pf_szamlak","számlák"],["pf_tranzakciok","tranzakciók"],["pf_arak","árfolyamok"],["pf_napi","napi összefoglaló"],["pf_heti","heti beszámoló"],["pf_javaslatok","javaslatok"],["pf_meta","portfólió napló"],["pf_celaranyok","célarányok"],["pf_naplo","döntésnapló"],["koltseg_tetelek","költség-törzslista"],["koltsegek","költségek"],["fodrasz","fodrász"],["egeszseg_napi","alvás, mozgás"],["meta","háttérfeladatok"]];
+const COLLS=[["vp_meresek","vérnyomás-mérések"],["vp_level","havi levél"],["gyogyszerek","gyógyszerek"],["idopontok","időpontok"],["leletek","leletek"],["kiegeszitok","kiegészítők"],["testmeres","testmérések"],["bevasarlas","bevásárlás"],["hirek","hírek"],["hirek_meta","hírek napló"],["pf_alapok","alapok"],["pf_szamlak","számlák"],["pf_tranzakciok","tranzakciók"],["pf_arak","árfolyamok"],["pf_napi","napi összefoglaló"],["pf_heti","heti beszámoló"],["pf_javaslatok","javaslatok"],["pf_meta","portfólió napló"],["pf_celaranyok","célarányok"],["pf_naplo","döntésnapló"],["koltseg_tetelek","költség-törzslista"],["koltsegek","költségek"],["fodrasz","fodrász"],["egeszseg_napi","alvás, mozgás"],["meta","háttérfeladatok"]];
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const now=new Date(),p2=n=>String(n).padStart(2,"0");
 const key=d=>p2(d.getMonth()+1)+"-"+p2(d.getDate());
@@ -2608,12 +2636,14 @@ function drawHet(){
  {const ny=nyitott(),most=new Date(),kov=F.slice().sort((a,b)=>(a.datum+a.ido)<(b.datum+b.ido)?-1:1).find(f=>new Date(f.datum+"T"+(f.ido||"23:59")+":00")>=most),x=[];
   ny.forEach(k=>{const a=allapot(k);x.push('<div><span style="color:'+a.col+'">●</span><span><b class="num">'+esc(k.nev)+'</b> · '+ft(k.osszeg)+' <span class="cap">· '+esc(a.t)+'</span></span></div>')});
   if(kov&&diff(kov.datum,today())<=7){const n=diff(kov.datum,today());x.push('<div><span style="color:var(--soft)">●</span><span>Fodrász · '+esc(fdn(kov.datum))+' '+esc(kov.ido||"")+' <span class="cap">· '+(n===0?"ma":n===1?"holnap":n+" nap múlva")+'</span></span></div>')}
+  (window.ENX||[]).forEach(h=>x.push(h));
   const el=$("#ph-ma-ext");if(el){el.hidden=false;el.innerHTML='<span class="card-t">Teendő</span><div class="todo">'+(x.length?x.join(""):'<div class="cap"><span class="c-mint">●</span> Ma nincs teendő.</div>')+'</div>';window.phFit&&phFit()}
   const h=today().slice(0,7),ho=K.filter(k=>k.honap===h),pk=$("#ph-penz-kolt");
   if(pk)pk.innerHTML=(ho.length?'<div class="num" style="font-size:24px">'+ft(ho.reduce((a,k)=>a+(+k.osszeg||0),0))+'</div><span class="cap">'+ho.length+' tétel ebben a hónapban</span>':'<span class="empty">Ebben a hónapban még nincs beérkezett számla.</span>')+
    (ny.length?'<div class="todo" style="margin-top:8px">'+ny.map(k=>{const a=allapot(k);return '<div><span style="color:'+a.col+'">●</span><span>'+esc(k.nev)+' · '+ft(k.osszeg)+' <span class="cap">· '+esc(a.t)+'</span></span></div>'}).join("")+'</div>':'<div class="cap" style="margin-top:6px"><span class="c-mint">●</span> Nincs fizetendő számla.</div>')}
  $("#het-esem").innerHTML=e.length?e.map(([d,c,x])=>'<div><span style="color:'+c+'">●</span><span><span class="cap">'+esc(fdn(d))+'</span> · '+x+'</span></div>').join(""):'<span class="empty">Ezen a héten nincs számla-határidő vagy fodrász.</span>';
 }
+window.enHetRedraw=()=>{try{drawHet()}catch(e){}};
 function drawPenz(){
  if(!ok.k||!ok.t)return;
  const hok=[...new Set(K.map(k=>k.honap).concat([today().slice(0,7)]))].sort().reverse();
@@ -2869,6 +2899,107 @@ if($("#ip-form"))$("#ip-form").addEventListener("submit",async e=>{e.preventDefa
  if(!db){["#eg-gy","#eg-ip","#eg-lel"].forEach(s=>{if($(s))$(s).innerHTML='<span class="empty">Az adatbázis nem érhető el (bejelentkezés kell).</span>'});return}
  const fig=(c,k,set)=>db.collection(c).onSnapshot(s=>{set((s&&s.docs||[]).map(d=>Object.assign({id:d.id},d.data())));ok[k]=true;all()},()=>{ok[k]=true;all()});
  fig("gyogyszerek","g",v=>G=v);fig("idopontok","i",v=>I=v);fig("leletek","l",v=>L=v);
+})();
+}
+</script>
+<script>
+/* 6. szakasz: étrend (bevasarlas.vacsorak), étrend-kiegészítők (kiegeszitok), testmérések (testmeres) */
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const p2=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
+const parseD=s=>{const p=String(s).split("-");return new Date(+p[0],+p[1]-1,+p[2])};
+const today=()=>ymd(new Date());
+const plus=(s,n)=>{const d=parseD(s);d.setDate(d.getDate()+n);return ymd(d)};
+const diff=(a,b)=>Math.round((parseD(a)-parseD(b))/864e5);
+const HO=["jan.","febr.","márc.","ápr.","máj.","jún.","júl.","aug.","szept.","okt.","nov.","dec."];
+const NAPR=["V","H","K","Sze","Cs","P","Szo"];
+const fd=s=>{const d=parseD(s);return HO[d.getMonth()]+" "+d.getDate()+". "+NAPR[d.getDay()]};
+const szam=v=>v==null||v===""?"–":String(v).replace(".",",");
+const ELSO="2026-12-07",KOZ=14; /* testmérés: kéthetente hétfő reggel, első: 2026-12-07 */
+let B=[],K=[],T=[],db=null,ok={b:false,k:false,t:false};
+
+/* ---- étrend ---- */
+function drawEt(){
+ const el=$("#eg-et");if(!el||!ok.b)return;
+ const ma=today(),l=B.filter(w=>w&&w.kezdo).sort((a,b)=>a.kezdo<b.kezdo?1:-1);
+ const w=l.find(x=>x.kezdo<=ma&&(x.veg||plus(x.kezdo,6))>=ma)||l.find(x=>x.kezdo<=ma)||l[l.length-1];
+ const kov=l.find(x=>x.kezdo>ma);
+ if(!w||!(w.vacsorak||[]).length){el.innerHTML='<span class="empty">Még nincs heti étrend (a csütörtöki feladat készíti).</span>';return}
+ $("#eg-et-cim").textContent=w.cim||"e heti vacsorák";
+ const v=w.vacsorak.slice().sort((a,b)=>a.nap<b.nap?-1:1),n=v.length,avg=k=>{const a=v.map(x=>+x[k]).filter(x=>!isNaN(x));return a.length?a.reduce((p,c)=>p+c,0)/a.length:null};
+ const so=avg("so"),fe=avg("feherje"),kc=avg("kcal");
+ el.innerHTML='<table class="tbl"><thead><tr><th>Nap</th><th>Vacsora</th><th style="text-align:right">kcal</th><th style="text-align:right">fehérje</th><th style="text-align:right">só</th></tr></thead><tbody>'+
+  v.map(x=>'<tr'+(x.nap===ma?' style="background:var(--bg)"':'')+'><td>'+esc(fd(x.nap))+(x.db>1?' <span class="cap">(+ szombat)</span>':'')+'</td><td style="color:var(--ink)">'+esc(x.nev)+'<br><span class="cap">'+esc(x.kategoria||"")+'</span></td><td style="text-align:right">'+esc(x.kcal)+'</td><td style="text-align:right">'+szam(x.feherje)+' g</td><td style="text-align:right;color:'+(+x.so>4?"var(--amber)":"inherit")+'">'+szam(x.so)+' g</td></tr>').join("")+
+  '<tr><td>ebéd</td><td colspan="4"><span class="cap">otthoni: csirke vagy pulyka, sült zöldség, rizs vagy bulgur (pontos tápérték nélkül)</span></td></tr></tbody></table>'+
+  '<div class="etsum"><span class="cap">Vacsora-átlag ('+n+' nap): <b style="color:var(--ink)">'+(kc!=null?Math.round(kc):"–")+' kcal</b> · <b style="color:var(--ink)">'+(fe!=null?szam(Math.round(fe)):"–")+' g fehérje</b> · <b style="color:'+(so!=null&&so>4?"var(--amber)":"var(--ink)")+'">'+(so!=null?szam(so.toFixed(1)):"–")+' g só</b></span>'+
+  (w.vacsora_osszesen?'<span class="cap">Heti vacsora: '+esc(Number(w.vacsora_osszesen).toLocaleString("hu-HU"))+' Ft</span>':'')+
+  (kov&&kov!==w?'<span class="cap">Jövő hét már kész: '+esc(kov.cim||kov.kezdo)+' (Hét lap)</span>':'')+'</div>';
+}
+/* ---- kiegészítők ---- */
+function drawKg(){
+ const el=$("#eg-kg");if(!el||!ok.k)return;
+ const a=K.filter(x=>x.aktiv!==false).sort((x,y)=>(x.sorrend||99)-(y.sorrend||99));
+ el.innerHTML=a.length?'<table class="tbl"><thead><tr><th>Kiegészítő</th><th>Adag</th><th>Mikor</th><th>Mire figyelj</th></tr></thead><tbody>'+a.map(x=>'<tr><td><b class="num" style="color:var(--ink)">'+esc(x.nev)+'</b>'+(x.termek?'<br><span class="cap">'+esc(x.termek)+'</span>':'')+'</td><td>'+esc(x.adag||"")+'</td><td>'+esc(x.mikor||"")+(x.idoszak?'<br><span class="cap">'+esc(x.idoszak)+'</span>':'')+'</td><td><span class="cap">'+esc(x.megjegyzes||"")+'</span></td></tr>').join("")+'</tbody></table>'+
+  '<span class="cap" style="display:block;margin-top:6px">Az új kiegészítőt a következő havi levélben említsd meg a doktornőnek. Kálium-tartalmú szert, zsírégetőt, édesgyökeret és orbáncfüvet ne szedj.</span>':'<span class="empty">Nincs felvett kiegészítő.</span>';
+}
+/* ---- testmérések ---- */
+const tmSort=()=>T.filter(x=>x.datum).sort((a,b)=>a.datum<b.datum?-1:1);
+function esedekes(){ /* az első ütemezett hétfő, amely az utolsó mérés után van */
+ const s=tmSort(),ut=s.length?s[s.length-1].datum:null;let d=ELSO;
+ while(ut&&d<=ut)d=plus(d,KOZ);return d}
+function vonal(pts,col,w,h,pad,minV,maxV,x0,x1,u,dy){
+ if(!pts.length)return"";const X=t=>pad+(x1===x0?0.5:(t-x0)/(x1-x0))*(w-2*pad),Y=v=>h-pad-(maxV===minV?0.5:(v-minV)/(maxV-minV))*(h-2*pad);
+ return '<polyline fill="none" stroke="'+col+'" stroke-width="2.5" points="'+pts.map(p=>X(p[0]).toFixed(1)+","+Y(p[1]).toFixed(1)).join(" ")+'"/>'+pts.map(p=>'<circle cx="'+X(p[0]).toFixed(1)+'" cy="'+Y(p[1]).toFixed(1)+'" r="4" fill="'+col+'"/>').join("")+(()=>{const l=pts[pts.length-1];return '<text x="'+Math.min(X(l[0]),w-pad-4).toFixed(1)+'" y="'+(Y(l[1])+(dy||-10)).toFixed(1)+'" text-anchor="end" font-size="13" font-weight="600" fill="'+col+'">'+String(l[1]).replace(".",",")+' '+(u||"")+'</text>'})()}
+function drawTm(){
+ if(!ok.t)return;
+ const s=tmSort(),ut=s[s.length-1],els=s[0],due=esedekes(),ma=today(),n=diff(due,ma);
+ /* teendő (gép + telefon) */
+ const tdHtml=n<=0&&!(ut&&ut.datum===ma)?'<div><span style="color:var(--amber)">●</span><span>Testmérés (súly, derék) · '+(n===0?"ma reggel":(-n)+" napja esedékes")+'</span></div>':"";
+ if($("#ma-tm"))$("#ma-tm").innerHTML=tdHtml;
+ const prev=JSON.stringify(window.ENX||[]);window.ENX=tdHtml?[tdHtml]:[];if(JSON.stringify(window.ENX)!==prev&&window.enHetRedraw)window.enHetRedraw();
+ /* telefon */
+ if($("#ph-tm-last"))$("#ph-tm-last").textContent=ut?"utolsó: "+fd(ut.datum)+" · "+szam(ut.suly)+" kg · "+szam(ut.derek)+" cm":"következő: "+fd(due);
+ /* gép: diagram */
+ const ch=$("#eg-tm-chart");
+ if(ch){if(!s.length)ch.innerHTML='<span class="empty">Még nincs mérés. Az első: '+esc(fd(due))+' reggel.</span>';
+  else{const w=560,h=200,pad=24,ts=s.map(x=>parseD(x.datum).getTime()),x0=Math.min(...ts),x1=Math.max(...ts);
+   const sp=s.filter(x=>x.suly!=null).map(x=>[parseD(x.datum).getTime(),+x.suly]),dp=s.filter(x=>x.derek!=null).map(x=>[parseD(x.datum).getTime(),+x.derek]);
+   const rng=a=>{const v=a.map(p=>p[1]);if(!v.length)return[0,1];const mn=Math.min(...v),mx=Math.max(...v);return[mn-1,mx+1]};
+   const [s0,s1]=rng(sp),[d0,d1]=rng(dp);
+   const valt=(k,u)=>{const a=s.filter(x=>x[k]!=null);if(a.length<2)return"";const d=+a[a.length-1][k]-(+a[0][k]);return (d>0?"+":"")+szam(d.toFixed(1))+" "+u};
+   ch.innerHTML='<svg viewBox="0 0 '+w+' '+h+'" width="100%" style="max-height:220px" role="img" aria-label="Súly és derékbőség alakulása">'+
+    '<line x1="'+pad+'" y1="'+(h-pad)+'" x2="'+(w-pad)+'" y2="'+(h-pad)+'" stroke="var(--line)"/>'+vonal(sp,"#7EE0B8",w,h,pad,s0,s1,x0,x1,"kg",-12)+vonal(dp,"#8AB4FF",w,h,pad,d0,d1,x0,x1,"cm",22)+'</svg>'+
+    '<div class="legend cap"><span><span class="c-mint">●</span> súly'+(valt("suly","kg")?" ("+valt("suly","kg")+" az első mérés óta)":"")+'</span><span><span class="c-blue">●</span> derékbőség'+(valt("derek","cm")?" ("+valt("derek","cm")+")":"")+'</span><span>· következő mérés: '+esc(fd(due))+'</span></div>'}}
+ const li=$("#eg-tm-list");
+ if(li)li.innerHTML=s.length?'<table class="tbl"><thead><tr><th>Nap</th><th style="text-align:right">Súly</th><th style="text-align:right">Derék</th><th></th></tr></thead><tbody>'+s.slice().reverse().slice(0,8).map(x=>'<tr data-tm="'+esc(x.id)+'"><td>'+esc(fd(x.datum))+'</td><td style="text-align:right;color:var(--ink)">'+szam(x.suly)+' kg</td><td style="text-align:right;color:var(--ink)">'+szam(x.derek)+' cm</td><td style="text-align:right"><button class="xmini tm-del" type="button">&times;</button></td></tr>').join("")+'</tbody></table>':"";
+}
+const all=()=>{drawEt();drawKg();drawTm()};
+
+/* mentés (gép és telefon) */
+const num=v=>{v=String(v||"").trim().replace(",",".");if(!v)return null;const n=+v;return isNaN(n)?NaN:Math.round(n*10)/10};
+async function ment(pre,msg){
+ const m=$(msg);if(!db){m.textContent="Az adatbázis nem érhető el.";return}
+ const d=$(pre+"-d").value||today(),su=num($(pre+"-s").value),de=num($(pre+"-k").value);
+ if(su===null&&de===null){m.textContent="Írj be súlyt vagy derékbőséget.";return}
+ if(Number.isNaN(su)||Number.isNaN(de)||(su!=null&&(su<40||su>250))||(de!=null&&(de<50||de>200))){m.textContent="Ellenőrizd a számot (súly kg-ban, derék cm-ben).";return}
+ const regi=T.find(x=>x.id===d)||{};
+ const rec=Object.assign({},regi,{id:d,datum:d,suly:su!=null?su:(regi.suly??null),derek:de!=null?de:(regi.derek??null),ts:Date.now()});
+ m.textContent="Mentés…";
+ try{await db.doc("testmeres/"+d).set(rec);$(pre+"-s").value="";$(pre+"-k").value="";m.textContent="Mentve: "+szam(rec.suly)+" kg, "+szam(rec.derek)+" cm."}catch(e){m.textContent="Nem sikerült menteni."}
+}
+[["#tm-form","#tm","#tm-msg"],["#ph-tm-form","#ph-tm","#ph-tm-msg"]].forEach(([f,p,m])=>{const el=$(f);if(!el)return;$(p+"-d").value=today();el.addEventListener("submit",e=>{e.preventDefault();ment(p,m)})});
+document.addEventListener("click",async e=>{const b=e.target.closest(".tm-del");if(!b)return;
+ if(!b.classList.contains("ask")){b.classList.add("ask");b.textContent="Törlöd?";setTimeout(()=>{if(b.isConnected){b.classList.remove("ask");b.innerHTML="&times;"}},8000);return}
+ if(!db)return;b.disabled=true;try{await db.doc("testmeres/"+b.closest("[data-tm]").dataset.tm).delete()}catch(err){b.disabled=false;b.textContent="Hiba"}});
+
+(async()=>{
+ try{db=await claude.use("db")}catch(e){db=null}
+ if(!db){["#eg-et","#eg-kg","#eg-tm-chart"].forEach(s=>{if($(s))$(s).innerHTML='<span class="empty">Az adatbázis nem érhető el (bejelentkezés kell).</span>'});return}
+ const fig=(c,k,set)=>db.collection(c).onSnapshot(s=>{set((s&&s.docs||[]).map(d=>Object.assign({id:d.id},d.data())));ok[k]=true;all()},()=>{ok[k]=true;all()});
+ fig("bevasarlas","b",v=>B=v);fig("kiegeszitok","k",v=>K=v);fig("testmeres","t",v=>T=v);
+ setInterval(drawTm,10*60*1000);
 })();
 }
 </script>
