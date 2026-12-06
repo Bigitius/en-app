@@ -2,3 +2,6 @@ backend/
 *.log
 .env
 .git-uzenet.txt 
+
+en.ico
+*.lnk.bak
